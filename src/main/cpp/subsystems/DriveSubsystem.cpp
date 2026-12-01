@@ -15,8 +15,8 @@ DriveSubsystem::DriveSubsystem() {
   m_gyro.ResetYaw();                    
   // Usage reporting for MAXSwerve template
   static int instanceNum{0};
-  HAL_ReportUsage("kResourceType_RobotDrive", instanceNum,
-                  "kRobotDriveSwerve_MaxSwerve");
+  HAL_ReportUsage("RobotDrive", instanceNum,
+                  "REV_MaxSwerve");
   ++instanceNum;                  
 }
 
