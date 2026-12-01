@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <wpi/hardware/bus/CANPort.hpp>
 #include <wpi/math/geometry/Rotation2d.hpp>
 #include <wpi/math/kinematics/SwerveModulePosition.hpp>
 #include <wpi/math/kinematics/SwerveModuleVelocity.hpp>
@@ -22,7 +23,7 @@ class MAXSwerveModule {
    * MAXSwerve Module built with NEOs, SPARKS MAX, and a Through Bore
    * Encoder.
    */
-  MAXSwerveModule(int busCANId, int driveCANId, int turningCANId,
+  MAXSwerveModule(wpi::CANPort busCANId, int driveCANId, int turningCANId,
                   double chassisAngularOffset);
 
   /**
@@ -52,6 +53,11 @@ class MAXSwerveModule {
   void ResetEncoders();
 
  private:
+  /**
+   * Returns the turning encoder angle in radians, without the chassis offset.
+   */
+  wpi::units::radian_t GetTurningAngle() const;
+
   SparkMax m_drivingSpark;
   SparkMax m_turningSpark;
 

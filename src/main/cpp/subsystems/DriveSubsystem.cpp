@@ -23,8 +23,8 @@ DriveSubsystem::DriveSubsystem() {
 void DriveSubsystem::Periodic() {
   // Implementation of subsystem periodic method goes here.
   m_odometry.Update(m_gyro.GetRotation2d(),
-                    {m_frontLeft.GetPosition(), m_rearLeft.GetPosition(),
-                     m_frontRight.GetPosition(), m_rearRight.GetPosition()});
+                    {m_frontLeft.GetPosition(), m_frontRight.GetPosition(),
+                     m_rearLeft.GetPosition(), m_rearRight.GetPosition()});
 }
 
 void DriveSubsystem::Drive(wpi::units::meters_per_second_t xVelocity,
@@ -83,13 +83,13 @@ void DriveSubsystem::ResetEncoders() {
 }
 
 wpi::units::degree_t DriveSubsystem::GetHeading() {
-  return wpi::math::Rotation2d(m_gyro.GetAngleZ()).Degrees();
+  return m_gyro.GetRotation2d().Degrees();
 }
 
 void DriveSubsystem::ZeroHeading() { m_gyro.ResetYaw(); }
 
 double DriveSubsystem::GetTurnRate() {
-  return -m_gyro.GetAccelZ().value();
+  return wpi::units::degrees_per_second_t{m_gyro.GetGyroRateZ()}.value();
 }
 
 wpi::math::Pose2d DriveSubsystem::GetPose() { return m_odometry.GetPose(); }

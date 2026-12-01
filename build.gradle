@@ -1,14 +1,8 @@
 plugins {
     id "cpp"
     id "google-test-test-suite"
-    id "org.wpilib.GradleRIO" version "2027.0.0-alpha-6"
+    id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"
 }
-
-// wpi.maven.useLocal = false
-// wpi.maven.useDevelopment = true
-// wpi.versions.wpilibVersion = '2027.+'
-// wpi.maven.useWpilibMavenLocalDevelopment = true
-// wpi.versions.wpilibVersion = '2027.424242.+'
 
 // Define my targets (SystemCore) and artifacts (deployable files)
 // This is added by GradleRIO's backing project DeployUtils.
@@ -20,6 +14,9 @@ deploy {
             // You can use getTeamOrDefault(team) instead of getTeamNumber if you
             // want to store a team number in this file.
             team = project.wpilib.getTeamNumber()
+            // Use the default systemcore host name. This must be called after setting team
+            // as happens on the line above
+            useDefaultSystemcoreHostName()
             debug = project.wpilib.getDebugOrDefault(false)
 
             artifacts {
@@ -86,7 +83,7 @@ model {
         }
     }
     testSuites {
-        wpilibUserProgramTest(GoogleTestTestSuiteSpec) {
+        wpilibUserProgramCatch2Test(GoogleTestTestSuiteSpec) {
             testing $.components.wpilibUserProgram
 
             sources.cpp {
@@ -101,7 +98,7 @@ model {
 
             wpi.cpp.vendor.cpp(it)
             wpi.cpp.deps.wpilib(it)
-            wpi.cpp.deps.googleTest(it)
+            wpi.cpp.deps.catch2(it)
         }
     }
 }

@@ -1,5 +1,17 @@
 # MAXSwerve C++ Template Changelog
 
+## [2027.0] - Unreleased
+
+- Updates project for 2027 WPILib alpha (GradleRIO 2027.0.0-alpha-8, REVLib 2027.0.0-alpha-9)
+- Updates header paths and Xbox controller button names for the 2027 WPILib layout
+- Uses `wpi::CANPort` for the SPARK MAX CAN bus instead of an integer bus ID
+- Removes encoder position and velocity conversion factors, which no longer exist in REVLib 2027; SPARK encoders now report native units (rotations and RPM), and `MAXSwerveModule` converts readings and setpoints using new constants in `ModuleConstants`
+- Updates kV for the drive motor to volts per motor RPM and the turning PID wrap range to 0-1 rotation to match native units
+- Drive velocity PID now operates in RPM instead of m/s, so drive P may need retuning
+- Uses `Apply(rev::EncoderPreset::kREV_ThroughBoreEncoderV2)` for the absolute encoder preset
+- Removes unused `SendableChooser`, which is no longer available in WPILib 2027
+- Switches unit tests from GoogleTest to Catch2
+
 ## [2026.0] - 2026-01-10
 
 - Updates project for 2026 FRC season

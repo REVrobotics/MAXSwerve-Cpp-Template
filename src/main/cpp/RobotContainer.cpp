@@ -15,13 +15,6 @@
 // #include <wpi/math/trajectory/TrajectoryGenerator.hpp>
 #include <wpi/math/util/MathUtil.hpp>
 
-// #include <frc/shuffleboard/Shuffleboard.h>
-// #include <frc/trajectory/Trajectory.h>
-// #include <frc2/command/InstantCommand.h>
-// #include <frc2/command/SwerveControllerCommand.h>
-// #include <units/angle.h>
-// #include <units/velocity.h>
-
 #include <utility>
 
 #include "Constants.h"
@@ -56,7 +49,7 @@ RobotContainer::RobotContainer(wpi::units::second_t period)
 
 void RobotContainer::ConfigureButtonBindings() {
   wpi::cmd::JoystickButton(&m_driverController,
-                       wpi::NiDsXboxController::Button::kRightBumper)
+                       wpi::NiDsXboxController::Button::RIGHT_BUMPER)
       .WhileTrue(new wpi::cmd::RunCommand([this] { m_drive.SetX(); }, {&m_drive}));
 }
 

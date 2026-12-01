@@ -8,7 +8,8 @@
 
 using namespace rev::spark;
 
-MAXSwerveModule::MAXSwerveModule(const int busCANId, const int drivingCANId, const int turningCANId,
+MAXSwerveModule::MAXSwerveModule(const wpi::CANPort busCANId, const int drivingCANId,
+                                 const int turningCANId,
                                  const double chassisAngularOffset)
     : m_drivingSpark(busCANId, drivingCANId, SparkMax::MotorType::kBrushless),
       m_turningSpark(busCANId, turningCANId, SparkMax::MotorType::kBrushless) {
@@ -23,21 +24,26 @@ MAXSwerveModule::MAXSwerveModule(const int busCANId, const int drivingCANId, con
                            rev::PersistMode::kPersistParameters);
 
   m_chassisAngularOffset = chassisAngularOffset;
-  m_desiredVelocity.angle =
-      wpi::math::Rotation2d(wpi::units::radian_t{m_turningAbsoluteEncoder.GetPosition().Get()});
+  m_desiredVelocity.angle = wpi::math::Rotation2d(GetTurningAngle());
   m_drivingEncoder.SetPosition(0);
 }
 
+wpi::units::radian_t MAXSwerveModule::GetTurningAngle() const {
+  return wpi::units::radian_t{m_turningAbsoluteEncoder.GetPosition().Get() *
+                              ModuleConstants::kTurningEncoderPositionFactor};
+}
+
 wpi::math::SwerveModuleVelocity MAXSwerveModule::GetVelocity() const {
-  return {wpi::units::meters_per_second_t{m_drivingEncoder.GetVelocity().Get()},
-          wpi::units::radian_t{m_turningAbsoluteEncoder.GetPosition().Get() -
-                          m_chassisAngularOffset}};
+  return {wpi::units::meters_per_second_t{
+              m_drivingEncoder.GetVelocity().Get() *
+              ModuleConstants::kDrivingEncoderVelocityFactor},
+          GetTurningAngle() - wpi::units::radian_t{m_chassisAngularOffset}};
 }
 
 wpi::math::SwerveModulePosition MAXSwerveModule::GetPosition() const {
-  return {wpi::units::meter_t{m_drivingEncoder.GetPosition().Get()},
-          wpi::units::radian_t{m_turningAbsoluteEncoder.GetPosition().Get() -
-                          m_chassisAngularOffset}};
+  return {wpi::units::meter_t{m_drivingEncoder.GetPosition().Get() *
+                              ModuleConstants::kDrivingEncoderPositionFactor},
+          GetTurningAngle() - wpi::units::radian_t{m_chassisAngularOffset}};
 }
 
 void MAXSwerveModule::SetDesiredVelocity(
@@ -49,8 +55,7 @@ void MAXSwerveModule::SetDesiredVelocity(
       desiredVelocity.angle +
       wpi::math::Rotation2d(wpi::units::radian_t{m_chassisAngularOffset});
 
-  wpi::math::Rotation2d encoderRotation{
-      wpi::units::radian_t{m_turningAbsoluteEncoder.GetPosition().Get()}};
+  wpi::math::Rotation2d encoderRotation{GetTurningAngle()};
 
   // Optimize the desired velocity to avoid spinning further than 90 degrees,
   // then scale velocity by cosine of angle error. This scales down movement
@@ -58,11 +63,14 @@ void MAXSwerveModule::SetDesiredVelocity(
   // modules change directions. This results in smoother driving.
   auto velocity =
       correctedDesiredVelocity.Optimize(encoderRotation).CosineScale(encoderRotation);
-      
-  m_drivingClosedLoopController.SetSetpoint((double)velocity.velocity,
-                                            SparkMax::ControlType::kVelocity);
+
+  // The SPARK closed loop runs in native units (RPM and rotations).
+  m_drivingClosedLoopController.SetSetpoint(
+      velocity.velocity.value() / ModuleConstants::kDrivingEncoderVelocityFactor,
+      SparkMax::ControlType::kVelocity);
   m_turningClosedLoopController.SetSetpoint(
-      velocity.angle.Radians().value(),
+      velocity.angle.Radians().value() /
+          ModuleConstants::kTurningEncoderPositionFactor,
       SparkMax::ControlType::kPosition);
 
   m_desiredVelocity = desiredVelocity;

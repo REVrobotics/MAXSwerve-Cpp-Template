@@ -94,10 +94,6 @@ class DriveSubsystem : public wpi::cmd::SubsystemBase {
    */
   void ResetOdometry(const wpi::math::Pose2d& pose);
 
-  wpi::math::SwerveDriveKinematics<4> kDriveKinematics{
-    m_frontLeftLocation, m_frontRightLocation, m_rearLeftLocation, m_rearRightLocation
-  };
-
  private:
   wpi::math::Translation2d m_frontLeftLocation{+DriveConstants::kWheelBase / 2,
                          +DriveConstants::kTrackWidth / 2};
@@ -107,6 +103,14 @@ class DriveSubsystem : public wpi::cmd::SubsystemBase {
                          +DriveConstants::kTrackWidth / 2};
   wpi::math::Translation2d m_rearRightLocation{-DriveConstants::kWheelBase / 2,
                          -DriveConstants::kTrackWidth / 2};
+
+ public:
+  // Declared after the module locations so they are initialized first.
+  wpi::math::SwerveDriveKinematics<4> kDriveKinematics{
+    m_frontLeftLocation, m_frontRightLocation, m_rearLeftLocation, m_rearRightLocation
+  };
+
+ private:
 
   // Components (e.g. motor controllers and sensors) should generally be
   // declared private and exposed only through public methods.

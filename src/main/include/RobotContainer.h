@@ -7,7 +7,6 @@
 #include <wpi/commands2/Command.hpp>
 #include <wpi/commands2/CommandPtr.hpp>
 #include <wpi/driverstation/NiDsXboxController.hpp>
-#include <wpi/smartdashboard/SendableChooser.hpp>
 #include <wpi/units/time.hpp>
 
 #include "Constants.h"
@@ -41,9 +40,6 @@ class RobotContainer {
 
   // The robot's subsystems
   DriveSubsystem m_drive;
-
-  // The chooser for the autonomous routines
-  wpi::SendableChooser<wpi::cmd::Command*> m_chooser;
 
   void ConfigureButtonBindings();
 };

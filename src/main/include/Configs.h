@@ -12,20 +12,14 @@ class MAXSwerveModule {
   static SparkMaxConfig& DrivingConfig() {
     static SparkMaxConfig drivingConfig{};
 
-    // Use module constants to calculate conversion factors and feed forward
-    // gain.
-    constexpr double drivingFactor = ModuleConstants::kWheelDiameter.value() *
-                                     std::numbers::pi /
-                                     ModuleConstants::kDrivingMotorReduction;
+    // Use module constants to calculate the feed forward gain. The SPARK
+    // closed loop runs in native units (RPM), so kV is volts per motor RPM.
     constexpr double nominalVoltage = 12.0;
     constexpr double drivingVelocityFeedForward =
-        nominalVoltage / ModuleConstants::kDriveWheelFreeSpeedRps;
+        nominalVoltage / (ModuleConstants::kDrivingMotorFreeSpeedRps * 60.0);
 
     drivingConfig.SetIdleMode(SparkBaseConfig::IdleMode::kBrake)
         .SmartCurrentLimit(50);
-    drivingConfig.encoder
-        .PositionConversionFactor(drivingFactor)          // meters
-        .VelocityConversionFactor(drivingFactor / 60.0);  // meters per second
     drivingConfig.closedLoop
         .SetFeedbackSensor(FeedbackSensor::kPrimaryEncoder)
         // These are example gains you may need to them for your own robot!
@@ -39,22 +33,17 @@ class MAXSwerveModule {
   static SparkMaxConfig& TurningConfig() {
     static SparkMaxConfig turningConfig{};
 
-    // Use module constants to calculate conversion factor
-    double turningFactor = 2 * std::numbers::pi;
-
     turningConfig.SetIdleMode(SparkBaseConfig::IdleMode::kBrake)
         .SmartCurrentLimit(20);
 
     turningConfig
         .absoluteEncoder
+        // This applies to REV Through Bore Encoder V2 (use
+        // kREV_ThroughBoreEncoder for V1):
+        .Apply(rev::EncoderPreset::kREV_ThroughBoreEncoderV2)
         // Invert the turning encoder, since the output shaft rotates in the
         // opposite direction of the steering motor in the MAXSwerve Module.
-        .Inverted(true)
-        .PositionConversionFactor(turningFactor)         // radians
-        .VelocityConversionFactor(turningFactor / 60.0)  // radians per second
-        // This applies to REV Through Bore Encoder V2 (use
-        // REV_ThroughBoreEncoder for V1):
-        .Apply(AbsoluteEncoderConfig::Presets::REV_ThroughBoreEncoderV2());
+        .Inverted(true);
 
     turningConfig.closedLoop
         .SetFeedbackSensor(FeedbackSensor::kAbsoluteEncoder)
@@ -64,9 +53,10 @@ class MAXSwerveModule {
         // Enable PID wrap around for the turning motor. This will allow the
         // PID controller to go through 0 to get to the setpoint i.e. going
         // from 350 degrees to 10 degrees will go through 0 rather than the
-        // other direction which is a longer route.
+        // other direction which is a longer route. The range is in native
+        // units (rotations).
         .PositionWrappingEnabled(true)
-        .PositionWrappingInputRange(0, turningFactor);
+        .PositionWrappingInputRange(0, 1);
 
     return turningConfig;
   }

@@ -3,6 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 #include <rev/SparkMax.h>
+#include <wpi/hardware/bus/CANPort.hpp>
 #include <wpi/math/trajectory/TrapezoidProfile.hpp>
 #include <wpi/units/acceleration.hpp>
 #include <wpi/units/angular_acceleration.hpp>
@@ -47,10 +48,10 @@ constexpr double kRearLeftChassisAngularOffset = std::numbers::pi;
 constexpr double kRearRightChassisAngularOffset = std::numbers::pi / 2.0;
 
 // SPARK MAX CAN IDs
-constexpr int kFrontLeftBusId = 0;
-constexpr int kRearLeftBusId = 0;
-constexpr int kFrontRightBusId = 0;
-constexpr int kRearRightBusId = 0;
+constexpr wpi::CANPort kFrontLeftBusId = wpi::CANPort::CAN_S0;
+constexpr wpi::CANPort kRearLeftBusId = wpi::CANPort::CAN_S0;
+constexpr wpi::CANPort kFrontRightBusId = wpi::CANPort::CAN_S0;
+constexpr wpi::CANPort kRearRightBusId = wpi::CANPort::CAN_S0;
 
 constexpr int kFrontLeftDrivingCanId = 11;
 constexpr int kRearLeftDrivingCanId = 13;
@@ -82,6 +83,15 @@ constexpr double kDrivingMotorReduction =
 constexpr double kDriveWheelFreeSpeedRps =
     (kDrivingMotorFreeSpeedRps * kWheelCircumference.value()) /
     kDrivingMotorReduction;
+
+// SPARK encoders report native units (rotations and RPM), so these factors
+// convert them to mechanism units.
+constexpr double kDrivingEncoderPositionFactor =
+    kWheelCircumference.value() / kDrivingMotorReduction;  // meters per rotation
+constexpr double kDrivingEncoderVelocityFactor =
+    kDrivingEncoderPositionFactor / 60.0;  // meters per second per RPM
+constexpr double kTurningEncoderPositionFactor =
+    2 * std::numbers::pi;  // radians per rotation
 }  // namespace ModuleConstants
 
 namespace AutoConstants {
