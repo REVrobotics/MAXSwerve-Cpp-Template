@@ -23,7 +23,9 @@ class MAXSwerveModule {
     drivingConfig.closedLoop
         .SetFeedbackSensor(FeedbackSensor::kPrimaryEncoder)
         // These are example gains you may need to them for your own robot!
-        .Pid(0.04, 0, 0)
+        // P is tuned per m/s of error, then scaled to the native units (RPM)
+        // that the SPARK uses.
+        .Pid(0.04 * ModuleConstants::kDrivingEncoderVelocityFactor, 0, 0)
         .OutputRange(-1, 1)
         .feedForward.kV(drivingVelocityFeedForward);
 
@@ -48,7 +50,9 @@ class MAXSwerveModule {
     turningConfig.closedLoop
         .SetFeedbackSensor(FeedbackSensor::kAbsoluteEncoder)
         // These are example gains you may need to them for your own robot!
-        .Pid(1, 0, 0)
+        // P is tuned per radian of error, then scaled to native units
+        // (rotations).
+        .Pid(1 * ModuleConstants::kTurningEncoderPositionFactor, 0, 0)
         .OutputRange(-1, 1)
         // Enable PID wrap around for the turning motor. This will allow the
         // PID controller to go through 0 to get to the setpoint i.e. going
